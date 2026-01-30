@@ -1,0 +1,80 @@
+blueprint:
+  name: Aqara D1 Double Rocker (Decoupled Mode)
+  description: >
+    Handles all button events from the Aqara D1 double rocker (lumi.switch.b2lc04),
+    including right-side decoupled presses from your custom quirk.
+  domain: automation
+  input:
+    switch_device:
+      name: Switch
+      description: The Aqara D1 switch device
+      selector:
+        device:
+          integration: zha
+
+    left_single:
+      name: Left Single Press
+      default: []
+      selector:
+        action: {}
+
+    left_double:
+      name: Left Double Press
+      default: []
+      selector:
+        action: {}
+
+    left_long:
+      name: Left Long Press
+      default: []
+      selector:
+        action: {}
+
+    right_single:
+      name: Right Single Press
+      default: []
+      selector:
+        action: {}
+
+    right_double:
+      name: Right Double Press
+      default: []
+      selector:
+        action: {}
+
+    right_long:
+      name: Right Long Press
+      default: []
+      selector:
+        action: {}
+
+mode: single
+
+trigger:
+  - platform: event
+    event_type: zha_event
+    event_data:
+      device_id: !input switch_device
+
+action:
+  - variables:
+      command: "{{ trigger.event.data.command }}"
+
+  - choose:
+      - conditions: "{{ command == 'single' }}"
+        sequence: !input left_single
+
+      - conditions: "{{ command == 'double' }}"
+        sequence: !input left_double
+
+      - conditions: "{{ command == 'long' }}"
+        sequence: !input left_long
+
+      - conditions: "{{ command == 'right_single' }}"
+        sequence: !input right_single
+
+      - conditions: "{{ command == 'right_double' }}"
+        sequence: !input right_double
+
+      - conditions: "{{ command == 'right_long' }}"
+        sequence: !input right_long
